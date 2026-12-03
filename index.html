@@ -258,12 +258,10 @@ footer {
 
 <header>
   <div class="logo">A</div>
-
   <div class="brand">
     <h1>AZULZINHO AI DEV</h1>
     <div class="status">● Protótipo em construção</div>
   </div>
-
   <div class="version">BETA</div>
 </header>
 
@@ -280,11 +278,9 @@ footer {
       <button class="suggestion" data-prompt="Crie um sistema de moedas em Luau.">
         💰 Sistema de moedas
       </button>
-
       <button class="suggestion" data-prompt="Me ajude a criar um sistema de inventário.">
         🎒 Inventário
       </button>
-
       <button class="suggestion" data-prompt="Como posso corrigir erros nos meus scripts Luau?">
         🛠️ Corrigir scripts
       </button>
@@ -311,133 +307,9 @@ footer {
   Azulzinho AI Dev • Projeto independente
 </footer>
 
-<script>
-// A conexão segura será configurada na próxima etapa.
-const API_URL = "";
-
-const messages = [];
-const form = document.getElementById("chatForm");
-const input = document.getElementById("input");
-const sendButton = document.getElementById("send");
-const messageArea = document.getElementById("messages");
-const welcome = document.getElementById("welcome");
-
-function addMessage(role, text) {
-  const row = document.createElement("div");
-  row.className = "message " + role;
-
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = role === "user" ? "👤" : "🤖";
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.textContent = text;
-
-  row.appendChild(avatar);
-  row.appendChild(bubble);
-  messageArea.appendChild(row);
-
-  window.scrollTo({
-    top: document.body.scrollHeight,
-    behavior: "smooth"
-  });
-
-  return bubble;
-}
-
-async function askAI() {
-  if (!API_URL) {
-    throw new Error(
-      "A interface está funcionando! Ainda falta conectar o servidor seguro e o modelo de IA."
-    );
-  }
-
-  const response = await fetch(API_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      message: messages[messages.length - 1].content,
-      history: messages.slice(0, -1)
-    })
-  });
-
-  if (!response.ok) {
-    throw new Error("O servidor respondeu com um erro: " + response.status);
-  }
-
-  const data = await response.json();
-
-  if (!data.reply) {
-    throw new Error("O servidor não retornou uma resposta válida.");
-  }
-
-  return data.reply;
-}
-
-async function sendMessage(text) {
-  text = text.trim();
-
-  if (!text || sendButton.disabled) return;
-
-  welcome.style.display = "none";
-  addMessage("user", text);
-
-  messages.push({
-    role: "user",
-    content: text
-  });
-
-  input.value = "";
-  input.style.height = "auto";
-  sendButton.disabled = true;
-
-  const loading = addMessage("assistant", "Pensando...");
-
-  try {
-    const reply = await askAI();
-    loading.textContent = reply;
-
-    messages.push({
-      role: "assistant",
-      content: reply
-    });
-  } catch (error) {
-    loading.textContent = error.message;
-  } finally {
-    sendButton.disabled = false;
-    input.focus();
-  }
-}
-
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
-  sendMessage(input.value);
-});
-
-input.addEventListener("input", function() {
-  input.style.height = "auto";
-  input.style.height = Math.min(input.scrollHeight, 130) + "px";
-});
-
-input.addEventListener("keydown", function(event) {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault();
-    form.requestSubmit();
-  }
-});
-
-document.querySelectorAll(".suggestion").forEach(button => {
-  button.addEventListener("click", function() {
-    sendMessage(this.dataset.prompt);
-  });
-});
-
 <script type="module">
 import { pipeline } from
-  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4";
+  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3";
 
 const MODEL = "onnx-community/Qwen2.5-0.5B-Instruct";
 
@@ -445,8 +317,8 @@ const messages = [];
 let generator = null;
 let loading = false;
 
-const input = document.getElementById("input");
 const form = document.getElementById("chatForm");
+const input = document.getElementById("input");
 const sendButton = document.getElementById("send");
 const messageArea = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
@@ -466,6 +338,11 @@ function addMessage(role, text) {
   row.append(avatar, bubble);
   messageArea.appendChild(row);
 
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: "smooth"
+  });
+
   return bubble;
 }
 
@@ -474,7 +351,7 @@ async function loadAI() {
 
   const status = addMessage(
     "assistant",
-    "Baixando o modelo de IA... Na primeira vez pode demorar bastante. Não feche a página."
+    "Baixando o modelo de IA... A primeira vez pode demorar. ⏳"
   );
 
   try {
@@ -487,10 +364,12 @@ async function loadAI() {
       }
     );
 
-    status.textContent = "Modelo carregado! Azulzinho AI está pronto. 🚀";
+    status.textContent =
+      "Azulzinho AI carregada! Pode perguntar. 🚀";
+
   } catch (error) {
     status.textContent =
-      "Não consegui carregar a IA: " + error.message;
+      "Erro ao carregar a IA: " + error.message;
     throw error;
   }
 }
@@ -510,13 +389,11 @@ async function sendMessage(text) {
 
   input.value = "";
   input.style.height = "auto";
+
   loading = true;
   sendButton.disabled = true;
 
-  const replyBubble = addMessage(
-    "assistant",
-    "Pensando... 🧠"
-  );
+  const reply = addMessage("assistant", "Pensando... 🧠");
 
   try {
     await loadAI();
@@ -525,7 +402,7 @@ async function sendMessage(text) {
       {
         role: "system",
         content:
-          "Você é Azulzinho AI Dev, um assistente de desenvolvimento de jogos especializado em Roblox Studio, Luau, scripts, interfaces e mecânicas de jogos. Responda em português brasileiro, explique com clareza e forneça códigos completos quando solicitado. Nunca invente que testou um código."
+          "Você é Azulzinho AI Dev, especialista em Roblox Studio e Luau. Ajude a criar jogos, scripts, interfaces e mecânicas. Responda em português brasileiro, explique claramente e forneça códigos completos quando solicitado. Nunca invente que testou um código."
       },
       ...messages.slice(-10)
     ];
@@ -535,10 +412,17 @@ async function sendMessage(text) {
       temperature: 0.7
     });
 
-    const answer =
-      result[0].generated_text.at(-1).content;
+    const generated = result[0].generated_text;
 
-    replyBubble.textContent = answer;
+    const answer = Array.isArray(generated)
+      ? generated[generated.length - 1].content
+      : generated;
+
+    if (!answer) {
+      throw new Error("A IA não retornou uma resposta.");
+    }
+
+    reply.textContent = answer;
 
     messages.push({
       role: "assistant",
@@ -546,8 +430,7 @@ async function sendMessage(text) {
     });
 
   } catch (error) {
-    replyBubble.textContent =
-      "Erro ao conversar com a IA: " + error.message;
+    reply.textContent = "Erro: " + error.message;
   } finally {
     loading = false;
     sendButton.disabled = false;
