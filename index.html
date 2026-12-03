@@ -434,6 +434,150 @@ document.querySelectorAll(".suggestion").forEach(button => {
     sendMessage(this.dataset.prompt);
   });
 });
+
+<script type="module">
+import { pipeline } from
+  "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4";
+
+const MODEL = "onnx-community/Qwen2.5-0.5B-Instruct";
+
+const messages = [];
+let generator = null;
+let loading = false;
+
+const input = document.getElementById("input");
+const form = document.getElementById("chatForm");
+const sendButton = document.getElementById("send");
+const messageArea = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+
+function addMessage(role, text) {
+  const row = document.createElement("div");
+  row.className = "message " + role;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "👤" : "🤖";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+
+  row.append(avatar, bubble);
+  messageArea.appendChild(row);
+
+  return bubble;
+}
+
+async function loadAI() {
+  if (generator) return;
+
+  const status = addMessage(
+    "assistant",
+    "Baixando o modelo de IA... Na primeira vez pode demorar bastante. Não feche a página."
+  );
+
+  try {
+    generator = await pipeline(
+      "text-generation",
+      MODEL,
+      {
+        dtype: "q4",
+        device: "webgpu"
+      }
+    );
+
+    status.textContent = "Modelo carregado! Azulzinho AI está pronto. 🚀";
+  } catch (error) {
+    status.textContent =
+      "Não consegui carregar a IA: " + error.message;
+    throw error;
+  }
+}
+
+async function sendMessage(text) {
+  text = text.trim();
+
+  if (!text || loading) return;
+
+  welcome.style.display = "none";
+  addMessage("user", text);
+
+  messages.push({
+    role: "user",
+    content: text
+  });
+
+  input.value = "";
+  input.style.height = "auto";
+  loading = true;
+  sendButton.disabled = true;
+
+  const replyBubble = addMessage(
+    "assistant",
+    "Pensando... 🧠"
+  );
+
+  try {
+    await loadAI();
+
+    const conversation = [
+      {
+        role: "system",
+        content:
+          "Você é Azulzinho AI Dev, um assistente de desenvolvimento de jogos especializado em Roblox Studio, Luau, scripts, interfaces e mecânicas de jogos. Responda em português brasileiro, explique com clareza e forneça códigos completos quando solicitado. Nunca invente que testou um código."
+      },
+      ...messages.slice(-10)
+    ];
+
+    const result = await generator(conversation, {
+      max_new_tokens: 180,
+      temperature: 0.7
+    });
+
+    const answer =
+      result[0].generated_text.at(-1).content;
+
+    replyBubble.textContent = answer;
+
+    messages.push({
+      role: "assistant",
+      content: answer
+    });
+
+  } catch (error) {
+    replyBubble.textContent =
+      "Erro ao conversar com a IA: " + error.message;
+  } finally {
+    loading = false;
+    sendButton.disabled = false;
+    input.focus();
+  }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  sendMessage(input.value);
+});
+
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height =
+    Math.min(input.scrollHeight, 130) + "px";
+});
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+document.querySelectorAll(".suggestion").forEach(button => {
+  button.addEventListener("click", () => {
+    sendMessage(button.dataset.prompt);
+  });
+});
 </script>
 
 </body>
