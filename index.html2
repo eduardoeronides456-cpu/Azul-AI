@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090e1b">
+<title>Azulzinho AI Dev</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #090e1b;
+  color: #eef3ff;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  height: 68px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #202b40;
+  background: #0d1424;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #2585ff, #6046df);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.brand {
+  flex: 1;
+}
+
+.brand h1 {
+  font-size: 15px;
+  margin: 0 0 5px;
+  letter-spacing: 1px;
+}
+
+.status {
+  color: #66d99b;
+  font-size: 11px;
+}
+
+.version {
+  font-size: 10px;
+  color: #aebce0;
+  background: #1c2a43;
+  padding: 6px 9px;
+  border-radius: 20px;
+}
+
+main {
+  width: 100%;
+  max-width: 760px;
+  margin: auto;
+  padding: 25px 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.welcome {
+  text-align: center;
+  margin: auto 0 25px;
+}
+
+.welcome-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 22px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  background: #172b4d;
+  border: 1px solid #28549a;
+}
+
+.welcome h2 {
+  font-size: 25px;
+  margin: 0 0 10px;
+}
+
+.welcome p {
+  color: #9baac4;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.suggestion {
+  background: #141f32;
+  border: 1px solid #2b3b58;
+  color: #cbd8f1;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.suggestion:active {
+  background: #20395f;
+}
+
+#messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.message {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: appear .2s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #1c3762;
+  font-size: 14px;
+}
+
+.message.user {
+  justify-content: flex-end;
+}
+
+.message.user .avatar {
+  order: 2;
+  background: #3842a2;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: #141f32;
+  border: 1px solid #263750;
+  color: #e6edfa;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.message.user .bubble {
+  background: #203b72;
+  border-color: #315da7;
+}
+
+.composer {
+  background: #111b2d;
+  border: 1px solid #293b58;
+  border-radius: 17px;
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  box-shadow: 0 8px 30px #0003;
+}
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 8px;
+  max-height: 130px;
+}
+
+textarea::placeholder {
+  color: #71819e;
+}
+
+#send {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 12px;
+  background: #347dff;
+  color: white;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+#send:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+footer {
+  text-align: center;
+  color: #677792;
+  font-size: 10px;
+  padding: 15px;
+}
+
+@media (max-width: 450px) {
+  .welcome h2 {
+    font-size: 22px;
+  }
+
+  main {
+    padding: 20px 12px;
+  }
+
+  .suggestion {
+    font-size: 11px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">A</div>
+
+  <div class="brand">
+    <h1>AZULZINHO AI DEV</h1>
+    <div class="status">● Protótipo em construção</div>
+  </div>
+
+  <div class="version">BETA</div>
+</header>
+
+<main>
+  <section class="welcome" id="welcome">
+    <div class="welcome-icon">🤖</div>
+    <h2>Como posso ajudar?</h2>
+    <p>
+      Seu assistente de desenvolvimento Roblox.<br>
+      Vamos transformar suas ideias em realidade.
+    </p>
+
+    <div class="suggestions">
+      <button class="suggestion" data-prompt="Crie um sistema de moedas em Luau.">
+        💰 Sistema de moedas
+      </button>
+
+      <button class="suggestion" data-prompt="Me ajude a criar um sistema de inventário.">
+        🎒 Inventário
+      </button>
+
+      <button class="suggestion" data-prompt="Como posso corrigir erros nos meus scripts Luau?">
+        🛠️ Corrigir scripts
+      </button>
+    </div>
+  </section>
+
+  <section id="messages" aria-live="polite"></section>
+
+  <form class="composer" id="chatForm">
+    <textarea
+      id="input"
+      rows="1"
+      placeholder="Pergunte algo ao Azulzinho AI..."
+      aria-label="Digite sua mensagem"
+    ></textarea>
+
+    <button id="send" type="submit" aria-label="Enviar mensagem">
+      ➤
+    </button>
+  </form>
+</main>
+
+<footer>
+  Azulzinho AI Dev • Projeto independente
+</footer>
+
+<script>
+// A conexão segura será configurada na próxima etapa.
+const API_URL = "";
+
+const messages = [];
+const form = document.getElementById("chatForm");
+const input = document.getElementById("input");
+const sendButton = document.getElementById("send");
+const messageArea = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+
+function addMessage(role, text) {
+  const row = document.createElement("div");
+  row.className = "message " + role;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "👤" : "🤖";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  messageArea.appendChild(row);
+
+  window.scrollTo({
+    top: document.body.scrollHeight,
+    behavior: "smooth"
+  });
+
+  return bubble;
+}
+
+async function askAI() {
+  if (!API_URL) {
+    throw new Error(
+      "A interface está funcionando! Ainda falta conectar o servidor seguro e o modelo de IA."
+    );
+  }
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: messages[messages.length - 1].content,
+      history: messages.slice(0, -1)
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("O servidor respondeu com um erro: " + response.status);
+  }
+
+  const data = await response.json();
+
+  if (!data.reply) {
+    throw new Error("O servidor não retornou uma resposta válida.");
+  }
+
+  return data.reply;
+}
+
+async function sendMessage(text) {
+  text = text.trim();
+
+  if (!text || sendButton.disabled) return;
+
+  welcome.style.display = "none";
+  addMessage("user", text);
+
+  messages.push({
+    role: "user",
+    content: text
+  });
+
+  input.value = "";
+  input.style.height = "auto";
+  sendButton.disabled = true;
+
+  const loading = addMessage("assistant", "Pensando...");
+
+  try {
+    const reply = await askAI();
+    loading.textContent = reply;
+
+    messages.push({
+      role: "assistant",
+      content: reply
+    });
+  } catch (error) {
+    loading.textContent = error.message;
+  } finally {
+    sendButton.disabled = false;
+    input.focus();
+  }
+}
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+  sendMessage(input.value);
+});
+
+input.addEventListener("input", function() {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 130) + "px";
+});
+
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+document.querySelectorAll(".suggestion").forEach(button => {
+  button.addEventListener("click", function() {
+    sendMessage(this.dataset.prompt);
+  });
+});
+</script>
+
+</body>
+</html>
